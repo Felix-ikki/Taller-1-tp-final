@@ -1,0 +1,123 @@
+FLUJO DE INICIALIZACIÓN DEL SISTEMA
+=====================================
+
+1. USUARIO ACCEDE A CUALQUIER PÁGINA
+   ↓
+   index.php, login.php, admin/*.php
+   ↓
+
+2. SE CARGA config/database.php
+   ↓
+   $database = new Database();
+   ↓
+
+3. SE LLAMA A initializeDatabase()
+   ↓
+   $database->initializeDatabase();
+   ↓
+
+4. CONEXIÓN A MYSQL (sin especificar DB)
+   ↓
+   mysql:host=localhost;charset=utf8mb4
+   ↓
+
+5. CREAR BASE DE DATOS
+   ↓
+   CREATE DATABASE IF NOT EXISTS egresados_db
+   ↓
+
+6. CREAR TABLAS
+   ↓
+   administradores, carreras, solicitudes_egresados, egresados
+   ↓
+
+7. VERIFICAR DATOS INICIALES
+   ↓
+   ¿Existe usuario admin? → NO → Crear admin (admin/admin)
+   ¿Existen carreras? → NO → Crear 5 carreras de ejemplo
+   ↓
+
+8. SISTEMA LISTO PARA USAR
+   ↓
+   Usuario puede usar el sistema normalmente
+
+DIAGRAMA DETALLADO:
+==================
+
+[USUARIO] 
+    ↓
+[PÁGINA PHP] → [config/database.php] → [initializeDatabase()]
+    ↓
+[CONEXIÓN MYSQL] → [CREAR DB] → [CREAR TABLAS] → [INSERTAR DATOS]
+    ↓
+[SISTEMA FUNCIONAL]
+
+TABLAS CREADAS:
+===============
+
+administradores
+├── id (PK)
+├── usuario (UNIQUE)
+├── contrasena (HASHED)
+├── email
+└── fecha_creacion
+
+carreras
+├── id (PK)
+├── nombre
+├── descripcion
+├── activa (BOOLEAN)
+└── fecha_creacion
+
+solicitudes_egresados
+├── id (PK)
+├── nombre, apellido
+├── carrera_id (FK → carreras.id)
+├── numero_matricula
+├── email, telefono
+├── estado (pendiente/aprobada/rechazada)
+├── fecha_solicitud
+├── fecha_resolucion
+└── administrador_id (FK → administradores.id)
+
+egresados
+├── id (PK)
+├── solicitud_id (FK → solicitudes_egresados.id)
+├── nombre, apellido
+├── carrera_id (FK → carreras.id)
+├── numero_matricula
+├── email, telefono
+└── fecha_aprobacion
+
+DATOS INICIALES:
+===============
+
+ADMINISTRADOR:
+- Usuario: admin
+- Contraseña: admin (hasheada)
+- Email: admin@universidad.edu
+
+CARRERAS (5):
+- Ingeniería en Sistemas
+- Medicina
+- Derecho
+- Psicología
+- Administración de Empresas
+
+COMANDOS DE VERIFICACIÓN:
+========================
+
+# Verificar que la DB existe
+mysql -u root -e "SHOW DATABASES LIKE 'egresados_db';"
+
+# Ver tablas creadas
+mysql -u root -e "USE egresados_db; SHOW TABLES;"
+
+# Ver datos del admin
+mysql -u root -e "USE egresados_db; SELECT usuario, email FROM administradores;"
+
+# Ver carreras creadas
+mysql -u root -e "USE egresados_db; SELECT nombre FROM carreras;"
+
+# Resetear todo
+mysql -u root -e "DROP DATABASE IF EXISTS egresados_db;"
